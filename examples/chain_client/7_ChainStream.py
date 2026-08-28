@@ -3,13 +3,16 @@ from typing import Any, Dict
 
 from grpc import RpcError
 
-from pyinjective.async_client_v2 import AsyncClient
+from injective_quants import ChainStreamClient, chain_stream_pb
 from pyinjective.core.network import Network
 
 
 async def chain_stream_event_processor(event: Dict[str, Any]):
+    for trade in event["derivativeTrades"]:
+        print("trade", trade)
+
     for funding_update in event["marketFundingUpdates"]:
-        print(funding_update)
+        print("funding", funding_update)
 
 
 def stream_error_processor(exception: RpcError):
@@ -23,27 +26,31 @@ def stream_closed_processor():
 async def main() -> None:
     network = Network.mainnet()
 
-    client = AsyncClient(network)
-    composer = await client.composer()
+    client = ChainStreamClient(network)
 
     btc_usdc_perp_market = "0x0ee7ca44147bab6ec81ac293b5fe7915488e612af59964b2d663d6008d861dee"
     inj_usdc_perp_market = "0x790aee464fbbd02cf4476444554c71d1225f7edfe15e6dc7f874c455fd883d31"
+    market_ids = [btc_usdc_perp_market, inj_usdc_perp_market]
 
-    market_funding_filter = composer.chain_stream_market_funding_filter(
-        market_ids=[btc_usdc_perp_market, inj_usdc_perp_market]
-    )
-
-    task = asyncio.get_event_loop().create_task(
-        client.listen_chain_stream_updates(
+    task = asyncio.create_task(
+        client.listen(
             callback=chain_stream_event_processor,
             on_end_callback=stream_closed_processor,
             on_status_callback=stream_error_processor,
-            market_funding_filter=market_funding_filter,
+            derivative_trades_filter=chain_stream_pb.TradesFilter(market_ids=market_ids),
+            market_funding_filter=chain_stream_pb.MarketFundingFilter(market_ids=market_ids),
         )
     )
 
-    await asyncio.sleep(delay=60)
-    task.cancel()
+    try:
+        await asyncio.sleep(delay=60)
+    finally:
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
+        await client.close()
 
 
 if __name__ == "__main__":

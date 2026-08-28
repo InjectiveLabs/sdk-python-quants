@@ -1,7 +1,7 @@
 [tool.poetry]
 name = "injective-quants-chainstream"
-version = "1.16.1"
-description = "Injective Python SDK, with Exchange API Client"
+version = "0.1.0"
+description = "Injective Chain Stream extensions for quant clients"
 authors = ["Injective Labs <contact@injectivelabs.org>"]
 license = "Apache-2.0"
 readme = "README.md"
@@ -20,27 +20,11 @@ include = [
     { path = "*.ini" },
 ]
 
-[tool.poetry.build-constraints]
-coincurve = { scikit-build-core = ">=0.9,<0.10" }
-
 [tool.poetry.dependencies]
 python = ">=3.10,<3.15"
-injective-py = "==1.16.1"
-aiohttp = "^3.9.4" # Version dependency due to https://github.com/InjectiveLabs/sdk-python/security/dependabot/18
-bech32 = "*"
-bip32 = "*"
-ecdsa = "*"
-eip712 = "^0.3.0"
-eth-pydantic-types = "^0.2.4"
+injective-py = ">=1.16,<1.17"
 grpcio = "*"
-grpcio-tools = "*"
-hdwallets = "*"
-mnemonic = "*"
-protobuf = "^5.26.1"
-requests = "*"
-safe-pysha3 = "*"
-websockets = "*"
-web3 = "^7.0.0"
+protobuf = ">=5.29,<6"
 
 [tool.poetry.group.test.dependencies]
 pytest = "^8.0.0"
@@ -59,7 +43,7 @@ python-dotenv = ">=1.0.1"
 
 [tool.ruff]
 line-length = 120
-exclude = ["pyinjective/proto/*", ".idea/*"]
+exclude = ["pyinjective/proto/*", "injective_quants/proto/*", ".idea/*"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I"]
@@ -82,14 +66,15 @@ extend-exclude = '''
 # in the root of the project.
 (
   ^pyinjective/proto/.*
+  | ^injective_quants/proto/.*
   | \.idea/.*
 )
 '''
 
 [tool.coverage.run]
 branch = true
-source_pkgs = ["pyinjective"]
-omit = ["pyinjective/proto/*"]
+source_pkgs = ["injective_quants"]
+omit = ["injective_quants/proto/*"]
 
 [tool.coverage.report]
 skip_empty = true

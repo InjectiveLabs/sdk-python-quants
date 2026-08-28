@@ -1,116 +1,94 @@
-## Injective Python SDK
+# Injective Quants Chain Stream
 
-[![codecov](https://codecov.io/gh/InjectiveLabs/sdk-python/graph/badge.svg?token=RBGK98G6F1)](https://codecov.io/gh/InjectiveLabs/sdk-python)
+Additive Chain Stream client for events that are not yet available in the
+official `injective-py` release. It is installed alongside the official SDK and
+uses a separate Python namespace, `injective_quants`.
 
-### Dependencies
+The client supports every Chain Stream v2 filter and response type, including:
 
-**Ubuntu**
+- bank balances and subaccount deposits
+- spot and derivative trades
+- spot and derivative orders and orderbooks
+- positions and oracle prices
+- order failures and conditional-order trigger failures
+- perpetual market funding updates
+
+## Installation
+
+The package installs the compatible official SDK automatically:
+
 ```bash
-sudo apt install python3.X-dev autoconf automake build-essential libffi-dev libtool pkg-config
-```
-**Fedora**
-```bash
-sudo dnf install python3-devel autoconf automake gcc gcc-c++ libffi-devel libtool make pkgconfig
+pip install "injective-quants-chainstream @ git+ssh://git@github.com/InjectiveLabs/sdk-python-quants.git@v0.1.0"
 ```
 
-**macOS**
+Both namespaces can then be imported in the same process:
 
-```bash
-brew install autoconf automake libtool bufbuild/buf/buf
-```
-
-### Quick Start
-Installation
-```bash
-pip install injective-py
-```
-
-### Usage
-Requires Python 3.9+
-Please install `poetry` following the steps described in the [documentation](https://python-poetry.org/docs/#installation)
-
-[Examples](https://github.com/InjectiveLabs/sdk-python/tree/master/examples)
-```bash
-$ poetry install
-
-# connecting to Injective Exchange API
-# and listening for new orders from a specific spot market
-$ poetry run python examples/exchange_client/spot_exchange_rpc/8_StreamOrderbookUpdate.py
-
-# sending a msg with bank transfer
-# signs and posts a transaction to the Injective Chain
-$ poetry run python examples/chain_client/bank/1_MsgSend.py
-```
-Upgrade `pip` to the latest version, if you see these warnings:
-  ```
-  WARNING: Value for scheme.platlib does not match. Please report this to <https://github.com/pypa/pip/issues/10151>
-  WARNING: Additional context:   user = True   home = None   root = None   prefix = None
-  ```
-
-### Development
-1. Generate proto binding & build
-  ```
-  make gen
-  poetry build
-  ```
-
-2. Install pkg
-  ```
-  # from local build
-  pip uninstall injective-py
-  pip install injective-py --no-index --find-links /path/to/injective/sdk-python/dist
-
-  # from pypi
-  pip uninstall injective-py
-  pip install injective-py
-  ```
-
-3. Run all unit tests in a development environment
-```
-poetry run pytest -v
-```
-
-> **Maintainers:** see [MAINTAINERS.md](MAINTAINERS.md) for how to regenerate proto bindings, refresh `pyinjective/ofac.json`, and cut a new release.
-
----
-
-## Async client (exchange V2)
-
-The Injective Python SDK exposes `AsyncClient` from the `async_client_v2` module:
-
-- Import using: `from pyinjective.async_client_v2 import AsyncClient`
-- Example:
 ```python
+from injective_quants import ChainStreamClient, chain_stream_pb
 from pyinjective.async_client_v2 import AsyncClient
-from pyinjective.network import Network
+from pyinjective.core.network import Network
+```
+
+## Chain Stream example
+
+This example subscribes to derivative trades and funding updates for the BTC
+and INJ perpetual markets:
+
+```python
+import asyncio
+
+from injective_quants import ChainStreamClient, chain_stream_pb
+from pyinjective.core.network import Network
+
+
+BTC_USDC_PERP = "0x0ee7ca44147bab6ec81ac293b5fe7915488e612af59964b2d663d6008d861dee"
+INJ_USDC_PERP = "0x790aee464fbbd02cf4476444554c71d1225f7edfe15e6dc7f874c455fd883d31"
+
+
+async def process_event(event):
+    for trade in event["derivativeTrades"]:
+        print("trade", trade)
+
+    for funding in event["marketFundingUpdates"]:
+        print("funding", funding)
+
 
 async def main():
-    client = AsyncClient(network=Network.mainnet())
-    # Or use testnet
-    # client = AsyncClient(network=Network.testnet())
+    network = Network.mainnet()
+    client = ChainStreamClient(network)
+    market_ids = [BTC_USDC_PERP, INJ_USDC_PERP]
+
+    try:
+        await client.listen(
+            callback=process_event,
+            derivative_trades_filter=chain_stream_pb.TradesFilter(market_ids=market_ids),
+            market_funding_filter=chain_stream_pb.MarketFundingFilter(market_ids=market_ids),
+        )
+    finally:
+        await client.close()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
 ```
 
-> **Market Format Differences**:
-> - V1 AsyncClient: Markets are initialized with values in chain format (raw blockchain values)
-> - V2 AsyncClient: Markets are initialized with values in human-readable format (converted to standard decimal numbers)
->
-> **Exchange Endpoint Format Differences**:
-> - V1 Exchange endpoints: All values (amounts, prices, margins, notionals) are returned in chain format
-> - V2 Exchange endpoints:
->   - Human-readable format for: amounts, prices, margins, and notionals
->   - Chain format for: deposit-related information (to maintain consistency with the Bank module)
->
-> **Important Note**: The ChainClient (V1) will not receive any new endpoints added to the Exchange module. If you need access to new exchange-related endpoints or features, you should migrate to the V2 client. The V2 client ensures you have access to all the latest exchange functionality and improvements.
+The complete runnable example is in
+`examples/chain_client/7_ChainStream.py`.
 
-___
+## Development
+
+```bash
+poetry install
+poetry run pytest tests/injective_quants
+poetry build
+```
+
+## Compatibility
+
+- Python `>=3.10,<3.15`
+- `injective-py >=1.16,<1.17`
+- Chain Stream v2 endpoint with the requested event types enabled
 
 ## License
 
-Copyright © 2021 - 2026 Injective Labs Inc. (https://injectivelabs.org/)
-
-<a href="https://drive.google.com/uc?export=view&id=1-fPQRh_D_dnun2yTtSsPW5MypVBOVYJP"><img src="https://drive.google.com/uc?export=view&id=1-fPQRh_D_dnun2yTtSsPW5MypVBOVYJP" style="width: 300px; max-width: 100%; height: auto" />
-
-Originally released by Injective Labs Inc. under: <br />
-Apache License <br />
-Version 2.0, January 2004 <br />
-http://www.apache.org/licenses/
+Apache License 2.0. See `LICENSE.md`.
