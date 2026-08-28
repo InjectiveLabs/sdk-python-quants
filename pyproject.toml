@@ -1,22 +1,22 @@
 [tool.poetry]
-name = "injective-py"
+name = "injective-quants-chainstream"
 version = "1.16.1"
 description = "Injective Python SDK, with Exchange API Client"
 authors = ["Injective Labs <contact@injectivelabs.org>"]
 license = "Apache-2.0"
 readme = "README.md"
 homepage = "https://injectivelabs.org/"
-repository = "https://github.com/InjectiveLabs/sdk-python"
+repository = "https://github.com/InjectiveLabs/sdk-python-quants"
 documentation = "https://api.injective.exchange/"
 keywords = ["injective", "blockchain", "cosmos", "injectivelabs"]
 classifiers = [
     "Intended Audience :: Developers",
 ]
 packages = [
-    { include = "pyinjective" },
+    { include = "injective_quants" },
 ]
 include = [
-    { path = "pyinjective/proto/**/*.py" },
+    { path = "injective_quants/proto/**/*.py" },
     { path = "*.ini" },
 ]
 
@@ -25,6 +25,7 @@ coincurve = { scikit-build-core = ">=0.9,<0.10" }
 
 [tool.poetry.dependencies]
 python = ">=3.10,<3.15"
+injective-py = "==1.16.1"
 aiohttp = "^3.9.4" # Version dependency due to https://github.com/InjectiveLabs/sdk-python/security/dependabot/18
 bech32 = "*"
 bip32 = "*"
