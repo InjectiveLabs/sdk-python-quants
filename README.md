@@ -75,8 +75,8 @@ if __name__ == "__main__":
 The complete runnable example is in
 `examples/chain_client/7_ChainStream.py`.
 
-To run `injective-py` and `injective_quants` concurrently against two different
-Chain Stream endpoints, see `examples/chain_client/8_DualChainStream.py`.
+For an example that subscribes to the complete set of quant-relevant events,
+see `examples/chain_client/8_QuantsChainStream.py`.
 
 ## Development
 
