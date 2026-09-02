@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "injective-quants-chainstream"
-version = "0.1.0"
+version = "0.2.0"
 description = "Injective Chain Stream extensions for quant clients"
 authors = ["Injective Labs <contact@injectivelabs.org>"]
 license = "Apache-2.0"

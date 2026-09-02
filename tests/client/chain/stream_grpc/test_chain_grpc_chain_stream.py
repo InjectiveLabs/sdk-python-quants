@@ -823,6 +823,9 @@ class TestChainGrpcChainStream:
                 },
             ],
             "marketFundingUpdates": [],
+            "derivativeMarketUpdates": [],
+            "orderedEvents": [],
+            "orderedEventsEnabled": False,
         }
 
         asyncio.get_event_loop().create_task(
@@ -866,7 +869,7 @@ class TestChainGrpcChainStream:
             market_id=market_id,
             funding=funding,
             is_hourly_funding=True,
-            funding_rate="0.000125",
+            funding_payment="0.000125",
             mark_price="25.42",
         )
         chain_stream_v2_servicer.stream_responses.append(
@@ -904,7 +907,7 @@ class TestChainGrpcChainStream:
                     "lastTimestamp": str(funding.last_timestamp),
                 },
                 "isHourlyFunding": True,
-                "fundingRate": market_funding_update.funding_rate,
+                "fundingPayment": market_funding_update.funding_payment,
                 "markPrice": market_funding_update.mark_price,
             }
         ]

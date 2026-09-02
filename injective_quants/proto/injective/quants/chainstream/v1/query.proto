@@ -320,8 +320,9 @@ message MarketFundingUpdate {
       [ (gogoproto.nullable) = false ];
   // whether this update applies the periodic funding payment
   bool is_hourly_funding = 3;
-  // the funding payment rate; only present for periodic funding updates
-  string funding_rate = 4 [
+  // the quote-denominated funding payment per unit quantity added to
+  // funding.cumulative_funding; only present for periodic funding updates
+  string funding_payment = 4 [
     (gogoproto.customtype) = "cosmossdk.io/math.LegacyDec",
     (gogoproto.nullable) = true
   ];

@@ -1,3 +1,5 @@
+from google.protobuf import json_format
+
 from injective_quants import MarketFundingFilter, PerpetualMarketFunding, StreamResponse, chain_stream_pb
 from injective_quants.proto.injective.quants.chainstream.v1 import query_pb2 as quants_stream_pb
 from pyinjective.proto.injective.stream.v2 import query_pb2 as official_stream_pb
@@ -24,7 +26,7 @@ def test_market_funding_response_round_trip():
                     last_timestamp=456,
                 ),
                 is_hourly_funding=True,
-                funding_rate="0.0001",
+                funding_payment="0.0001",
                 mark_price="60000",
             )
         ],
@@ -34,7 +36,18 @@ def test_market_funding_response_round_trip():
 
     assert decoded.block_height == 123
     assert decoded.market_funding_updates[0].market_id == "btc-market"
-    assert decoded.market_funding_updates[0].funding_rate == "0.0001"
+    assert decoded.market_funding_updates[0].funding_payment == "0.0001"
+
+
+def test_market_funding_payment_keeps_wire_field_four_and_json_name():
+    field = quants_stream_pb.MarketFundingUpdate.DESCRIPTOR.fields_by_name["funding_payment"]
+    # Field 4 was previously named funding_rate. Keeping the number makes
+    # responses emitted by both sides of the network upgrade wire-compatible.
+    decoded = quants_stream_pb.MarketFundingUpdate.FromString(b"\x22\x060.0001")
+
+    assert field.number == 4
+    assert decoded.funding_payment == "0.0001"
+    assert json_format.MessageToDict(decoded) == {"fundingPayment": "0.0001"}
 
 
 def test_stream_request_supports_all_chain_stream_filters():

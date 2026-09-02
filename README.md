@@ -18,7 +18,7 @@ The client supports every Chain Stream v2 filter and response type, including:
 The package installs the compatible official SDK automatically:
 
 ```bash
-pip install "injective-quants-chainstream @ git+ssh://git@github.com/InjectiveLabs/sdk-python-quants.git@v0.1.0"
+pip install "injective-quants-chainstream @ git+ssh://git@github.com/InjectiveLabs/sdk-python-quants.git@v0.2.0"
 ```
 
 Both namespaces can then be imported in the same process:
@@ -50,7 +50,7 @@ async def process_event(event):
         print("trade", trade)
 
     for funding in event["marketFundingUpdates"]:
-        print("funding", funding)
+        print("funding payment", funding["fundingPayment"])
 
 
 async def main():
@@ -90,7 +90,9 @@ poetry build
 
 - Python `>=3.10,<3.15`
 - `injective-py >=1.16,<1.17`
-- Chain Stream v2 endpoint with the requested event types enabled
+- Chain Stream v2 from `v1.20.3-safeharbor.2-quants.1` (after the network
+  upgrade) for `fundingPayment`; the protobuf field number remains compatible
+  with pre-upgrade responses
 
 ## License
 
