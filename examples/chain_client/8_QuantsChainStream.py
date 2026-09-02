@@ -39,7 +39,12 @@ WALLET_ADDRESSES = [
 
 async def process_quants_stream(event: Dict[str, Any]) -> None:
     for funding in event.get("marketFundingUpdates", []):
-        print("quants stream funding", funding)
+        print(
+            "quants stream funding payment",
+            funding["marketId"],
+            funding.get("fundingPayment"),
+            funding.get("markPrice"),
+        )
 
     for oracle_price in event.get("oraclePrices", []):
         print("quants stream oracle", oracle_price)

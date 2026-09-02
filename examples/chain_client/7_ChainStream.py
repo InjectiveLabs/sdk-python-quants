@@ -12,7 +12,7 @@ async def chain_stream_event_processor(event: Dict[str, Any]):
         print("trade", trade)
 
     for funding_update in event["marketFundingUpdates"]:
-        print("funding", funding_update)
+        print("funding payment", funding_update["fundingPayment"])
 
 
 def stream_error_processor(exception: RpcError):
